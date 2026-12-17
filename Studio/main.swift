@@ -501,6 +501,9 @@ final class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithRep
           result = true
         case "open": result = try unpack(dest!)
         case "eltronMix": result = try openEltronMix(value, previous: d["previous"] as? String)
+        case "eltronSave":
+          try saveEltronMix(d["score"] as? String ?? "", encodedAudio: value)
+          result = true
         case "midi", "export", "stemFile":
           guard let bytes = Data(base64Encoded: value),
             bytes.starts(with: Data((op == "midi" ? "MThd" : "RIFF").utf8))

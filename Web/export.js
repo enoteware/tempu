@@ -30,6 +30,22 @@ async function makeWave(spec, only = -1) {
   graph(offline, song, buffers, a, z, 0, only);
   return wav(await offline.startRendering(), depth, normalize);
 }
+async function saveToEltron() {
+  if (locked()) return;
+  if (!song.eltronMixID) return toast('Open a mix from Eltron Studio first.');
+  if (!song.tracks.length) return toast('Add audio or notes before saving a mix.');
+  busy = true;
+  toast('Saving to Eltron Studio…', 0);
+  try {
+    const data = await makeWave(exportSpec('mix', 24, 44100, false, false));
+    await bridge('eltronSave', encode(data), { score: JSON.stringify(song) });
+    toast('Saved. Play it under Saved edit on the Eltron mix page.');
+  } catch (e) {
+    fail(e);
+  } finally {
+    busy = false;
+  }
+}
 function exportStudio(preselect = 'mix') {
   if (locked()) return;
   if (!song.tracks.length) return toast('Add audio or notes before exporting.');

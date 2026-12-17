@@ -124,6 +124,7 @@ function projectMenu() {
     ['disc', 'Open Violet Hour demo', '', () => switchSession(demo())],
     ['export', 'Export…', '⌘E', () => exportStudio()],
   ];
+  if (song.eltronMixID) actions.push(['save', 'Save to Eltron Studio', '', saveToEltron]);
   popover(
     $('project'),
     'Project',
@@ -568,6 +569,7 @@ function studioCommand(id) {
     music: musicSettings,
     create: () => composeRecord(),
     rename: renameProject,
+    saveEltron: saveToEltron,
     demo: () => switchSession(demo()),
     focus: () => {
       document.body.classList.remove('closed');

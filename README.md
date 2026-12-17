@@ -13,6 +13,8 @@ open "$HOME/Applications/Eltron Editor.app"
 
 Once macOS registers the app, use **Open in Eltron Editor** on the mix page. The browser may ask to open the app on the first click. Edited sessions are saved in the editor's application support folder. TEMPU's upstream source is MIT-licensed.
 
+Choose **File → Save to Eltron Studio** to render the current arrangement for playback under **Saved edit** on the mix page. Eltron Studio owns the private library, the playback page, and the installer. Its `tools/install_eltron_editor.sh` connects the Mac build to the correct library.
+
 **Make music with your own coding agent.** A Mac arrangement editor with a conversation beside it. Ask Local AI, Codex or Claude Code for a bass line, pull it apart in the piano roll, then take the session into Logic.
 
 ![TEMPU with the seven layers of Violet Hour, regions on a 16-bar timeline and Studio chat](docs/studio.png)

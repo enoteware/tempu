@@ -27,6 +27,7 @@ extension Host {
     menu("File").item(at: 0)?.title = "New Blank Session"
     command("File", "Open Demo", "demo", "", 1)
     command("File", "Rename Project…", "rename", "", 3)
+    if eltronBuild { command("File", "Save to Eltron Studio", "saveEltron", "", 6) }
     menu("Edit").insertItem(.separator(), at: 2)
     menu("Edit").insertItem(.separator(), at: 7)
     command("Edit", "Join Regions", "join")
