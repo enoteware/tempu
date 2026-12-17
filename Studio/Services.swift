@@ -5,7 +5,10 @@ typealias Dict = [String: Any]
 let fm = FileManager.default
 let home = fm.homeDirectoryForCurrentUser
 let reviewBuild = Bundle.main.bundleIdentifier == "ai.tempu.studio.review"
-let appData = home.appendingPathComponent(reviewBuild ? "Library/Application Support/TEMPU Review" : "Library/Application Support/TEMPU")
+let eltronBuild = Bundle.main.bundleIdentifier == "dev.eltron.editor"
+let appName = eltronBuild ? "Eltron Editor" : "TEMPU"
+let appData = home.appendingPathComponent("Library/Application Support", isDirectory: true)
+  .appendingPathComponent(reviewBuild ? "TEMPU Review" : appName, isDirectory: true)
 let support = testing ? fm.temporaryDirectory.appendingPathComponent(UUID().uuidString) : appData
 let library = URL(fileURLWithPath: "/Library/Audio/Apple Loops/Apple")
 let temp = fm.temporaryDirectory

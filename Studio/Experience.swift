@@ -19,10 +19,10 @@ extension Host {
       m.insertItem(item, at: position ?? m.numberOfItems)
     }
     func divider(_ name: String) { menu(name).addItem(.separator()) }
-    let app = menu("TEMPU")
+    let app = menu(appName)
     app.insertItem(.separator(), at: 1)
-    command("TEMPU", "Settings…", "settings", ",", 2)
-    command("TEMPU", "Check for Updates…", "updates", "", 3)
+    command(appName, "Settings…", "settings", ",", 2)
+    command(appName, "Check for Updates…", "updates", "", 3)
     app.insertItem(.separator(), at: 4)
     menu("File").item(at: 0)?.title = "New Blank Session"
     command("File", "Open Demo", "demo", "", 1)

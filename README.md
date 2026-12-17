@@ -1,5 +1,18 @@
 # TEMPU
 
+## Eltron Editor integration
+
+This fork adds `eltron-mix://open/NN` links for the Eltron Studio mix page. The Mac app uses the selected preview ID to export and open its vocal and backing tracks locally. Switch to another mix and return to pick up your edits.
+
+Build with `bash build.sh`, then copy `build/TEMPU.app` to `~/Applications/Eltron Editor.app`. Point the editor at a local Eltron Studio checkout with `ffmpeg` and the preview bundle installed:
+
+```sh
+defaults write dev.eltron.editor EltronProjectRoot -string /absolute/path/to/eltron-studio
+open "$HOME/Applications/Eltron Editor.app"
+```
+
+Once macOS registers the app, use **Open in Eltron Editor** on the mix page. The browser may ask to open the app on the first click. Edited sessions are saved in the editor's application support folder. TEMPU's upstream source is MIT-licensed.
+
 **Make music with your own coding agent.** A Mac arrangement editor with a conversation beside it. Ask Local AI, Codex or Claude Code for a bass line, pull it apart in the piano roll, then take the session into Logic.
 
 ![TEMPU with the seven layers of Violet Hour, regions on a 16-bar timeline and Studio chat](docs/studio.png)

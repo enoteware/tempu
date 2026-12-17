@@ -14,12 +14,14 @@ final class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithRep
   NSWindowDelegate, WKNavigationDelegate
 {
   var stemDestination: (String, URL)?
+  var pendingEltronMix: String?
+  var editorReady = false
   lazy var mic = MicController()
   var window: NSWindow!
   var web: WKWebView!
   func applicationDidFinishLaunching(_ note: Notification) {
     do {
-      if testing || reviewBuild {
+      if testing || reviewBuild || eltronBuild {
         try fm.createDirectory(at: support, withIntermediateDirectories: true)
         if testing && !rendering { try checkLibraryUpgrade(in: support) }
       } else {
@@ -40,10 +42,10 @@ final class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithRep
       }
     }
     section(
-      "TEMPU",
+      appName,
       [
-        ("About TEMPU", "orderFrontStandardAboutPanel:", ""),
-        ("Hide TEMPU", "hide:", "h"), ("Quit TEMPU", "terminate:", "q"),
+        ("About \(appName)", "orderFrontStandardAboutPanel:", ""),
+        ("Hide \(appName)", "hide:", "h"), ("Quit \(appName)", "terminate:", "q"),
       ])
     section(
       "File",
@@ -71,7 +73,7 @@ final class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithRep
     if testing {
       let labels = menu.items.compactMap { $0.submenu?.title }
       precondition(
-        labels == ["TEMPU", "File", "Edit", "View", "Track", "Playback", "Studio", "Help"],
+        labels == [appName, "File", "Edit", "View", "Track", "Playback", "Studio", "Help"],
         "Unexpected menus: " + labels.joined(separator: ", "))
       precondition(menu.items.first?.submenu?.item(withTitle: "Settings…")?.keyEquivalent == ",")
     }
@@ -121,7 +123,7 @@ final class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithRep
     )
     window.title =
       reviewBuild ? "TEMPU · Model Review" : songwriting
-      ? "TEMPU · Songwriting" : practice ? "TEMPU · Practice" : "TEMPU"
+      ? "\(appName) · Songwriting" : practice ? "\(appName) · Practice" : appName
     window.titlebarAppearsTransparent = true
     window.isReleasedWhenClosed = false
     window.backgroundColor = NSColor(srgbRed: 0.055, green: 0.059, blue: 0.071, alpha: 1)
@@ -154,6 +156,17 @@ final class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithRep
   }
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
   func applicationWillTerminate(_ n: Notification) { mic.reset();queue.sync {} }
+  func application(_ application: NSApplication, open urls: [URL]) {
+    guard eltronBuild, let id = urls.compactMap(eltronMixID).last else { return }
+    guard editorReady, let web else {
+      pendingEltronMix = id
+      return
+    }
+    window.makeKeyAndOrderFront(nil)
+    application.activate(ignoringOtherApps: true)
+    web.callAsyncJavaScript("await openEltronSession(id)", arguments: ["id": id],
+                            in: nil, in: .page, completionHandler: nil)
+  }
   func webView(
     _ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
     decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
@@ -200,6 +213,16 @@ final class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithRep
       return
     }
     let value = d["value"] as? String ?? ""
+    if op == "eltronReady" {
+      editorReady = true
+      reply(pendingEltronMix ?? "", nil)
+      pendingEltronMix = nil
+      return
+    }
+    if op == "eltronMix", mic.saving || mic.take?.armed == true {
+      reply(nil, "Finish saving your recording before switching mixes.")
+      return
+    }
     if op.hasPrefix("mic") {
       mic.handle(op,d,reply)
       return
@@ -477,6 +500,7 @@ final class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithRep
           try archive(value, to: dest!)
           result = true
         case "open": result = try unpack(dest!)
+        case "eltronMix": result = try openEltronMix(value, previous: d["previous"] as? String)
         case "midi", "export", "stemFile":
           guard let bytes = Data(base64Encoded: value),
             bytes.starts(with: Data((op == "midi" ? "MThd" : "RIFF").utf8))

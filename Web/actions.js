@@ -212,6 +212,28 @@ async function openSong() {
   let data = await bridge('open');
   if (data) switchSession(valid(JSON.parse(data)));
 }
+async function openEltronSession(id) {
+  if (song.eltronMixID === id) return;
+  if (locked()) return;
+  if (document.querySelector('dialog[open]')) {
+    toast('Close the dialog, then open the mix again.');
+    return;
+  }
+  busy = true;
+  let next;
+  try {
+    toast('Opening Eltron mix…', 0);
+    const data = await bridge('eltronMix', id, { previous: JSON.stringify(song) });
+    next = valid(JSON.parse(data));
+    next.eltronMixID = id;
+  } catch (e) {
+    fail(e);
+    return;
+  } finally {
+    busy = false;
+  }
+  await switchSession(next);
+}
 function newLayer() {
   if (locked()) return;
   menu('Add a layer', [
@@ -940,8 +962,12 @@ async function start() {
   if (window.checking) await refreshAuth();
   else refreshAuth().then(repaintAgents);
   if (window.checking) await testApp();
-  else if (!saved && !window.reviewBuild && !window.songwriting && !localStorage.welcomed)
-    welcome(true);
+  else {
+    const mix = await bridge('eltronReady');
+    if (mix) await openEltronSession(mix);
+    else if (!saved && !window.reviewBuild && !window.songwriting && !localStorage.welcomed)
+      welcome(true);
+  }
 }
 async function testApp() {
   const wait = () => new Promise((resolve) => setTimeout(resolve, 350));
