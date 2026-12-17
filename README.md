@@ -1,19 +1,18 @@
 # TEMPU
 
-## Eltron Editor integration
+## Eltron Studio for Mac
 
-This fork adds `eltron-mix://open/NN` links for the Eltron Studio mix page. The Mac app uses the selected preview ID to export and open its vocal and backing tracks locally. Switch to another mix and return to pick up your edits.
+This fork provides the Eltron Studio Mac app. Its **Library** plays original mixes and saved edits, opens arrangements, and browses the tracks in the local Eltron Library service. **Add to editor** brings a track into the current arrangement. `eltron-mix://open/NN` links also work from the private web mix page.
 
-Build with `bash build.sh`, then copy `build/TEMPU.app` to `~/Applications/Eltron Editor.app`. Point the editor at a local Eltron Studio checkout with `ffmpeg` and the preview bundle installed:
+Use `tools/install_eltron_editor.sh` from the Eltron Studio checkout to build and install `~/Applications/Eltron Studio.app`. For a manual source build, configure the local Eltron checkout and service port:
 
 ```sh
 defaults write dev.eltron.editor EltronProjectRoot -string /absolute/path/to/eltron-studio
-open "$HOME/Applications/Eltron Editor.app"
+defaults write dev.eltron.editor EltronLibraryPort -int 9482
+open "$HOME/Applications/Eltron Studio.app"
 ```
 
-Once macOS registers the app, use **Open in Eltron Editor** on the mix page. The browser may ask to open the app on the first click. Edited sessions are saved in the editor's application support folder. TEMPU's upstream source is MIT-licensed.
-
-Choose **File → Save to Eltron Studio** to render the current arrangement for playback under **Saved edit** on the mix page. Eltron Studio owns the private library, the playback page, and the installer. Its `tools/install_eltron_editor.sh` connects the Mac build to the correct library.
+Choose **File → Save to Eltron Studio** to render the current arrangement for **Play saved edit** in the Mix Library. Edited sessions stay in the app's support folder. TEMPU's upstream source is MIT-licensed.
 
 **Make music with your own coding agent.** A Mac arrangement editor with a conversation beside it. Ask Local AI, Codex or Claude Code for a bass line, pull it apart in the piano roll, then take the session into Logic.
 

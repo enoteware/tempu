@@ -6,9 +6,10 @@ let fm = FileManager.default
 let home = fm.homeDirectoryForCurrentUser
 let reviewBuild = Bundle.main.bundleIdentifier == "ai.tempu.studio.review"
 let eltronBuild = Bundle.main.bundleIdentifier == "dev.eltron.editor"
-let appName = eltronBuild ? "Eltron Editor" : "TEMPU"
+let appName = eltronBuild ? "Eltron Studio" : "TEMPU"
 let appData = home.appendingPathComponent("Library/Application Support", isDirectory: true)
-  .appendingPathComponent(reviewBuild ? "TEMPU Review" : appName, isDirectory: true)
+  .appendingPathComponent(eltronBuild ? "Eltron Editor" : (reviewBuild ? "TEMPU Review" : "TEMPU"),
+                          isDirectory: true)
 let support = testing ? fm.temporaryDirectory.appendingPathComponent(UUID().uuidString) : appData
 let library = URL(fileURLWithPath: "/Library/Audio/Apple Loops/Apple")
 let temp = fm.temporaryDirectory

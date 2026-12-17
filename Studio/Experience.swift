@@ -39,6 +39,7 @@ extension Host {
     ].reversed() { command("View", a, b, k, 0) }
     menu("View").insertItem(.separator(), at: 3)
     menu("View").insertItem(.separator(), at: 7)
+    if eltronBuild { command("View", "Eltron Library", "eltronLibrary") }
     for (a, b) in [
       ("Add Layer…", "add"), ("Browse Apple Loops…", "loops"), ("Render Layer to Crate", "bounce"),
       ("References…", "refs"),

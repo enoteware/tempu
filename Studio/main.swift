@@ -16,6 +16,7 @@ final class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithRep
   var stemDestination: (String, URL)?
   var pendingEltronMix: String?
   var editorReady = false
+  lazy var eltronLibrary = EltronLibrary()
   lazy var mic = MicController()
   var window: NSWindow!
   var web: WKWebView!
@@ -80,6 +81,10 @@ final class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithRep
     let config = WKWebViewConfiguration()
     config.mediaTypesRequiringUserActionForPlayback = []
     config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "tempu")
+    if eltronBuild {
+      config.userContentController.addUserScript(WKUserScript(
+        source: "window.eltronStudio = true", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    }
     // Offline bounces never show a window. WebKit otherwise suspends longer renders.
     if rendering, #available(macOS 14.0, *) {
       config.preferences.inactiveSchedulingPolicy = .none
@@ -213,6 +218,11 @@ final class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithRep
       return
     }
     let value = d["value"] as? String ?? ""
+    if op.hasPrefix("eltronLibrary") {
+      guard eltronBuild else { reply(nil, "Eltron Studio is unavailable."); return }
+      eltronLibrary.handle(op, value: value, options: d, reply: reply)
+      return
+    }
     if op == "eltronReady" {
       editorReady = true
       reply(pendingEltronMix ?? "", nil)

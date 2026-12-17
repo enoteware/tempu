@@ -39,7 +39,7 @@ async function saveToEltron() {
   try {
     const data = await makeWave(exportSpec('mix', 24, 44100, false, false));
     await bridge('eltronSave', encode(data), { score: JSON.stringify(song) });
-    toast('Saved. Play it under Saved edit on the Eltron mix page.');
+    toast('Saved. Open Library → Mixes to play the saved edit.');
   } catch (e) {
     fail(e);
   } finally {

@@ -570,6 +570,7 @@ function studioCommand(id) {
     create: () => composeRecord(),
     rename: renameProject,
     saveEltron: saveToEltron,
+    eltronLibrary: showEltronLibrary,
     demo: () => switchSession(demo()),
     focus: () => {
       document.body.classList.remove('closed');

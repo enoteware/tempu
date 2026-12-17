@@ -20,12 +20,16 @@ private func eltronProjects() throws -> URL {
 }
 
 // The browser supplies only a mix ID. The executable and library root are local settings.
-private func runEltronTool(_ name: String, arguments: [String]) throws {
-  guard let root = UserDefaults.standard.string(forKey: "EltronProjectRoot"), root.hasPrefix("/"),
-        let python = binary("python3") else {
+func eltronRoot() throws -> URL {
+  guard let root = UserDefaults.standard.string(forKey: "EltronProjectRoot"), root.hasPrefix("/") else {
     throw Issue("Set up the local Eltron Studio checkout before opening or saving mixes.")
   }
-  let tool = URL(fileURLWithPath: root, isDirectory: true).appendingPathComponent("tools/mixes/" + name)
+  return URL(fileURLWithPath: root, isDirectory: true)
+}
+
+private func runEltronTool(_ name: String, arguments: [String]) throws {
+  guard let python = binary("python3") else { throw Issue("Install Python 3 to open or save mixes.") }
+  let tool = try eltronRoot().appendingPathComponent("tools/mixes/" + name)
   _ = try run(python, [tool.path] + arguments, timeout: 75)
 }
 

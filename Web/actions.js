@@ -213,6 +213,7 @@ async function openSong() {
   if (data) switchSession(valid(JSON.parse(data)));
 }
 async function openEltronSession(id) {
+  if ($('modal').classList.contains('eltron-library')) $('modal').close();
   if (song.eltronMixID === id) return;
   if (locked()) return;
   if (document.querySelector('dialog[open]')) {
@@ -306,12 +307,12 @@ async function audioLayer(ref, color) {
   };
   return t;
 }
-async function addAudio(path) {
+async function addAudio(path, trackID) {
   if (locked()) return;
   busy = true;
   try {
     let ref =
-      typeof path === 'string'
+      trackID ? await bridge('eltronLibraryImport', trackID) : typeof path === 'string'
         ? await bridge('loop', path)
         : await bridge('import');
     if (!ref) return;
@@ -888,6 +889,12 @@ function setup() {
   on('provider', modelPicker);
   on('activity', activityView);
   on('close', () => $('modal').close());
+  if (window.eltronStudio) {
+    $('app-brand').textContent = 'Eltron Studio';
+    document.title = 'Eltron Studio';
+    $('eltron-library').hidden = false;
+    on('eltron-library', showEltronLibrary);
+  }
   $('prompt').onkeydown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
@@ -899,7 +906,7 @@ function setup() {
     if (
       e.target.matches('button') &&
       ['Enter', ' '].includes(e.key) &&
-      e.target.closest('.pop')
+      (e.target.id === 'eltron-library' || e.target.closest('.pop'))
     )
       return;
     if (view === 'arrange' && toolKey(e)) return;
@@ -965,6 +972,7 @@ async function start() {
   else {
     const mix = await bridge('eltronReady');
     if (mix) await openEltronSession(mix);
+    else if (window.eltronStudio && !window.songwriting && !window.reviewBuild) showEltronLibrary();
     else if (!saved && !window.reviewBuild && !window.songwriting && !localStorage.welcomed)
       welcome(true);
   }
